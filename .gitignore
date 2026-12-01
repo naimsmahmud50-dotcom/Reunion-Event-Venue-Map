@@ -1,0 +1,21 @@
+# Temporary scratch and verification outputs
+scratch/
+
+# Backup and archive files
+*.blend1
+*.bak
+*.pre_*_bak
+*.zip
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment and secrets
+.env
+.env.*
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+node_modules/

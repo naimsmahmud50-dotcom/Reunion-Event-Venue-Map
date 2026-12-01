@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Reunion Event 3D Venue Map & Guide | Sunvalley Block-C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css?v=30">
+  <!-- Three.js and dependencies via CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Floating Glass Top Bar: 360° Drone View (Prominent Center-Top Highlight) -->
+    <div class="top-floating-glass-bar" id="top-drone-bar">
+      <button id="btn-drone-tour" class="glass-drone-pill" title="৩৬০° সিনেমাটিক ড্রোন এরিয়াল ওভারফ্লাইট">
+        <span class="drone-pill-pulse"></span>
+        <svg class="drone-pill-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07l14.14-14.14"></path>
+          <circle cx="12" cy="12" r="3.5" fill="rgba(56, 189, 248, 0.4)"></circle>
+        </svg>
+        <span class="drone-pill-text">৩৬০° ড্রোন ভিউ</span>
+        <span class="drone-pill-badge">LIVE 3D</span>
+      </button>
+    </div>
+
+    <!-- Side-Docked Navigation & Venue Tools (Left Edge) -->
+    <aside class="side-menu-dock" id="side-menu-dock">
+      <!-- Dock Header: Brand & Collapse/Expand Toggle -->
+      <div class="side-dock-header">
+        <div class="nav-brand">
+          <div class="brand-badge">LIVE</div>
+          <div class="brand-text">
+            <h1>Grand Reunion 2026</h1>
+            <p>সানভ্যালি ব্লক-সি, ঢাকা</p>
+          </div>
+        </div>
+        <button id="btn-toggle-side-menu" class="side-dock-toggle-btn" title="মেনু মিনিমাইজ / এক্সপ্যান্ড করুন" aria-label="Toggle Side Menu">
+          <svg class="toggle-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span class="toggle-text">টুলস</span>
+        </button>
+      </div>
+
+      <!-- Quick Search Box -->
+      <div class="header-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="venue-search-input" placeholder="ভেন্যু সার্চ (যেমন: মসজিদ, কিচেন, ক্রিকেট)..." autocomplete="off">
+        <div class="search-dropdown" id="search-dropdown"></div>
+      </div>
+
+      <!-- Primary Quick Actions Strip (Always One Click Away) -->
+      <div class="side-quick-strip">
+        <button id="btn-satellite-toggle" class="icon-btn quick-action-btn" title="স্যাটেলাইট বনাম ৩ডি ডিজিটাল টুইন ভিউ">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span class="btn-text" id="satellite-text">স্যাটেলাইট</span>
+        </button>
+        <button id="btn-lighting-mode" class="icon-btn quick-action-btn" title="আলোকসজ্জা মোড (দিন / গোধূলি / রাত)">
+          <span id="lighting-icon">☀️</span>
+          <span class="btn-text" id="lighting-text">দিন</span>
+        </button>
+        <button id="btn-toggle-route" class="icon-btn active quick-action-btn" title="হাঁটার গাইড রুট অন/অফ">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19L10 13L15 18L20 5"></path>
+          </svg>
+          <span class="btn-text">রুট</span>
+        </button>
+        <button id="btn-reset-cam" class="icon-btn quick-action-btn" title="ওভারভিউ ভিউ রিসেট">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span class="btn-text">রিসেট</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Feature Drawer (All Features Neatly Categorized) -->
+      <div class="side-menu-drawer" id="side-menu-drawer">
+        <!-- Category 1: নেভিগেশন ও গাইড -->
+        <div class="side-category-section">
+          <div class="side-category-header">🧭 নেভিগেশন ও গাইড</div>
+          <div class="side-buttons-grid">
+            <button id="btn-route-planner" class="icon-btn" title="পয়েন্ট-টু-পয়েন্ট হাঁটার নেভিগেটর">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="6" r="3"></circle>
+                <path d="M6 15v-3a6 6 0 0 1 6-6h3"></path>
+              </svg>
+              <span class="btn-text">পথপ্রদর্শক</span>
+            </button>
+            <button id="btn-walkthrough" class="icon-btn" title="গ্রাউন্ড ওয়াকথ্রু মোড (Ground Walk)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="4" r="2"></circle>
+                <path d="M9 20l3-6 3 6"></path>
+                <path d="M6 12l6-4 6 4"></path>
+                <path d="M12 8v6"></path>
+              </svg>
+              <span class="btn-text">ওয়াকথ্রু</span>
+            </button>
+            <button id="btn-avatar-walk" class="icon-btn" title="কীবোর্ড ও টাচ জয়স্টিক ফ্রি ওয়াক">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="10" r="10"></circle>
+                <path d="M12 8v8M8 12h8"></path>
+              </svg>
+              <span class="btn-text">ফ্রি ওয়াক</span>
+            </button>
+            <button id="btn-audioguide" class="icon-btn" title="বাংলা ভয়েস ন্যারেটর অডিও গাইড">
+              <span style="font-size:15px;">🎧</span>
+              <span class="btn-text">ভয়েস গাইড</span>
+            </button>
+            <button id="btn-gmaps" class="icon-btn highlight" title="Google Maps রুট ও ডিরেকশন">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path>
+                <circle cx="12" cy="9" r="2.5"></circle>
+              </svg>
+              <span class="btn-text">ম্যাপস</span>
+            </button>
+            <button id="btn-gps" class="icon-btn" title="আমার লোকেশন ট্র্যাক করুন">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+              </svg>
+              <span class="btn-text">GPS</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category 2: ইভেন্ট, শিডিউল ও বিনোদন -->
+        <div class="side-category-section">
+          <div class="side-category-header">🎪 ইভেন্ট ও শিডিউল</div>
+          <div class="side-buttons-grid">
+            <button id="btn-schedule" class="icon-btn" title="ইভেন্ট সময়সূচী ও প্রোগ্রাম">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span class="btn-text">শিডিউল</span>
+            </button>
+            <button id="btn-timeline" class="icon-btn" title="ইভেন্ট সময়সূচী টাইমলাইন ও টাইম ট্রাভেল সিমুলেটর">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span class="btn-text">টাইমলাইন</span>
+            </button>
+            <button id="btn-batches" class="icon-btn" title="ব্যাচ-ভিত্তিক বসার স্থান ও তালিকা">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span class="btn-text">ব্যাচসমূহ</span>
+            </button>
+            <button id="btn-cricket" class="icon-btn" title="স্বদেশ ক্রিকেট খেলার মাঠ ও লাইভ স্কোরবোর্ড">
+              <span style="font-size:15px;">🏏</span>
+              <span class="btn-text">ক্রিকেট</span>
+            </button>
+            <button id="btn-stage-dir" class="icon-btn" title="৩ডি স্টেজ ডিরেক্টর ও কনসার্ট লাইটিং">
+              <span style="font-size:15px;">🎭</span>
+              <span class="btn-text">স্টেজ</span>
+            </button>
+            <button id="btn-fireworks" class="icon-btn" title="৩ডি গ্র্যান্ড কনসার্ট আতশবাজি শো">
+              <span style="font-size:15px;">🎆</span>
+              <span class="btn-text">আতশবাজি</span>
+            </button>
+            <button id="btn-selfie" class="icon-btn" title="৩ডি ভেন্যু পোস্টকার্ড ও স্মৃতিচারণ ফটো বুথ">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span class="btn-text">ফটো বুথ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category 3: ভেন্যু কমপ্লেক্স ও সেবা -->
+        <div class="side-category-section">
+          <div class="side-category-header">🏛️ ভেন্যু কমপ্লেক্স ও সেবা</div>
+          <div class="side-buttons-grid">
+            <button id="btn-floorplan" class="icon-btn" title="আস-সুন্নাহ মসজিদ কমপ্লেক্সের ৫-স্তরের স্থাপত্যিক ফ্লোর প্ল্যান">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 21h18M3 7v14M21 7v14M6 7l6-4 6 4M6 11h4M14 11h4M6 16h4M14 16h4"></path>
+              </svg>
+              <span class="btn-text">মসজিদ কমপ্লেক্স</span>
+            </button>
+            <button id="btn-transit" class="icon-btn" title="ঢাকা সিটির ৫টি প্রধান হাব থেকে টার্ন-বাই-টার্ন ট্রানজিট">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"></path>
+                <path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"></path>
+                <circle cx="7" cy="18" r="2"></circle>
+                <circle cx="17" cy="18" r="2"></circle>
+              </svg>
+              <span class="btn-text">ট্রানজিট হাব</span>
+            </button>
+            <button id="btn-dining" class="icon-btn" title="গ্র্যান্ড কাচ্চি ভোজ ডাইনিং টোকেন ও লাইভ কিউ ট্র্যাকার">
+              <span style="font-size:15px;">🍛</span>
+              <span class="btn-text">ডাইনিং</span>
+            </button>
+            <button id="btn-parking" class="icon-btn" title="উত্তর পার্কিং চত্বর ও ইভি চার্জিং স্লট">
+              <span style="font-size:15px;">🅿️</span>
+              <span class="btn-text">পার্কিং</span>
+            </button>
+            <button id="btn-nearby" class="icon-btn" title="হোটেল, হাসপাতাল ও সুবিধাসমূহ">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span class="btn-text">সুবিধাসমূহ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category 4: সিমুলেশন, ইউটিলিটি ও সহায়তা -->
+        <div class="side-category-section">
+          <div class="side-category-header">⚙️ সিমুলেশন ও সহায়তা</div>
+          <div class="side-buttons-grid">
+            <button id="btn-timelapse" class="icon-btn" title="দিন-রাত অটো টাইম-ল্যাপ্স">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 14 14"></polyline>
+                <path d="M16 2l4 4-4 4"></path>
+              </svg>
+              <span class="btn-text">টাইম-ল্যাপ্স</span>
+            </button>
+            <button id="btn-hyperlapse" class="icon-btn" title="৩ডি হাইপারল্যাপ্স সিনেমাটিক এরিয়াল ওভারফ্লাইট">
+              <span style="font-size:15px;">⚡</span>
+              <span class="btn-text">হাইপারল্যাপ্স</span>
+            </button>
+            <button id="btn-sound" class="icon-btn" title="উৎসব ও কাশবনের প্রাকৃতিক আবহ সাউন্ড">
+              <span id="sound-icon">🔈</span>
+              <span class="btn-text">সাউন্ড</span>
+            </button>
+            <button id="btn-wind" class="icon-btn" title="কাশবনের শরৎকালীন বাতাস অ্যানিমেশন">
+              <span id="wind-icon">🍃</span>
+              <span class="btn-text" id="wind-text">বাতাস: মৃদু</span>
+            </button>
+            <button id="btn-weather" class="icon-btn" title="সানভ্যালি মাইক্রোক্লাইমেট আবহাওয়া ও সোলার অ্যাঙ্গেল">
+              <span style="font-size:15px;">☀️</span>
+              <span class="btn-text">আবহাওয়া</span>
+            </button>
+            <button id="btn-measure" class="icon-btn" title="ইঞ্জিনিয়ারিং GIS দূরত্ব পরিমাপক ফিতা">
+              <span style="font-size:15px;">📏</span>
+              <span class="btn-text">পরিমাপক</span>
+            </button>
+            <button id="btn-friends" class="icon-btn" title="বন্ধু খুঁজুন ও প্রক্সিমিটি রাডার">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span class="btn-text">বন্ধু খুঁজুন</span>
+            </button>
+            <button id="btn-guestbook" class="icon-btn" title="স্মৃতি চিরন্তন - ডিজিটাল মেমোরি ওয়াল ও গেস্টবুক">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span class="btn-text">স্মৃতিকথা</span>
+            </button>
+            <button id="btn-lostfound" class="icon-btn" title="হারানো ও প্রাপ্তি ৩ডি নোটিশ বোর্ড">
+              <span style="font-size:15px;">🔍</span>
+              <span class="btn-text">হারানো-প্রাপ্তি</span>
+            </button>
+            <button id="btn-broadcast" class="icon-btn" title="অর্গানাইজার লাইভ ঘোষণা পুশ">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="btn-text">ঘোষণা</span>
+            </button>
+            <button id="btn-qr-modal" class="icon-btn" title="স্মার্টফোন কিউআর কোড স্ক্যান">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <rect x="14" y="14" width="4" height="4"></rect>
+                <rect x="19" y="19" width="2" height="2"></rect>
+              </svg>
+              <span class="btn-text">QR স্ক্যান</span>
+            </button>
+            <button id="btn-lang" class="icon-btn" title="ভাষা পরিবর্তন / Switch Language">
+              <span style="font-size:15px;">🌐</span>
+              <span class="btn-text" id="lang-btn-text">EN / বাংলা</span>
+            </button>
+            <button id="btn-sos" class="icon-btn sos-btn-urgent" title="জরুরি স্বাস্থ্যসেবা, অ্যাম্বুলেন্স ও সিকিউরিটি SOS">
+              <span style="font-size:15px;">🚨</span>
+              <span class="btn-text">SOS</span>
+            </button>
+            <button id="btn-install-pwa" class="icon-btn" style="display:none;" title="হোম স্ক্রিনে ইনস্টল করুন">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="btn-text">ইনস্টল</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Category Filter Bar (Pills) - Ground Truth Architectural Landmarks (Drone Video Verified) -->
+    <div class="filter-bar-container">
+      <div class="filter-bar" id="filter-bar">
+        <button class="filter-pill active" data-category="all">সব মূল স্থাপনা</button>
+        <button class="filter-pill" data-category="mosque">🕌 মসজিদ কমপ্লেক্স (নামাজের স্থান)</button>
+        <button class="filter-pill" data-category="cricket">🏏 ক্রিকেট খেলার মাঠ (স্বদেশ)</button>
+        <button class="filter-pill" data-category="football">⚽ ফুটবল মাঠ (চায়না)</button>
+        <button class="filter-pill" data-category="indoor">🏓 ইনডোর গেমস গ্রাউন্ড</button>
+        <button class="filter-pill" data-category="hangout">☕ আড্ডা দেওয়ার স্থান</button>
+        <button class="filter-pill" data-category="madrasa">🏫 মাদরাসাতুস সুন্নাহ</button>
+        <button class="filter-pill" data-category="skill">🛠️ স্কিল ইনস্টিটিউট</button>
+        <button class="filter-pill" data-category="gate">🚪 প্রধান তোরণ</button>
+        <button class="filter-pill" data-category="lake">🌊 সানভ্যালি লেক</button>
+        <button class="filter-pill" data-category="tower">🏢 সেন্ট্রাল টাওয়ার</button>
+        <button class="filter-pill" data-category="golphagriho">⛳ গল্ফগৃহ</button>
+        <button class="filter-pill" data-category="prime_tower">🏗️ প্রাইম টাওয়ার</button>
+        <button class="filter-pill" data-category="kitchen">🍳 আস-সুন্নাহ কিচেন</button>
+        <button class="filter-pill" data-category="pravin_plot">📍 পারভীন প্লট</button>
+      </div>
+    </div>
+
+    <!-- Live Event Ticker / Banner with Realtime Countdown -->
+    <div class="event-ticker" id="event-ticker">
+      <div class="ticker-left">
+        <span class="ticker-dot"></span>
+        <span class="ticker-text" id="ticker-text">🔥 <strong>চলমান ইভেন্ট:</strong> মূল মঞ্চে গ্র্যান্ড রিইউনিয়ন উদ্বোধনী পর্ব ও স্মৃতিচারণ চলছে!</span>
+      </div>
+      <div class="ticker-countdown" id="event-countdown">
+        <span class="countdown-badge">⏳ মূল পর্ব শুরু হতে বাকি:</span>
+        <span class="countdown-clock" id="countdown-clock">০২:১৫:৪৫</span>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet / Zone Details Drawer -->
+    <div class="bottom-sheet" id="bottom-sheet">
+      <div class="sheet-handle-bar" id="sheet-drag-handle">
+        <div class="sheet-handle"></div>
+      </div>
+      <div class="sheet-content">
+        <div class="sheet-header">
+          <div class="zone-badge-type" id="zone-badge-type">স্থাপনা ও কমপ্লেক্স</div>
+          <button class="close-btn" id="close-sheet-btn">&times;</button>
+        </div>
+        <div class="zone-title-row">
+          <div class="zone-icon-box" id="zone-icon-box">🕌</div>
+          <div class="zone-titles">
+            <h2 id="zone-title-bn">আস-সুন্নাহ মসজিদ কমপ্লেক্স (Mosjid Complex)</h2>
+            <h3 id="zone-title-en">As-Sunnah Mosjid Complex (Prayer Place)</h3>
+          </div>
+        </div>
+        
+        <div class="zone-status-banner" id="zone-status-banner">
+          <div class="status-pulse"></div>
+          <div class="status-info">
+            <div class="status-label">বর্তমান অবস্থা:</div>
+            <div class="status-val" id="zone-current-activity">আসর জামায়াত প্রস্তুতি (বিকাল ৪:১৫)</div>
+          </div>
+        </div>
+
+        <p class="zone-description" id="zone-description">
+          সানভ্যালি ব্লক-সি-তে ৩২ কাঠা জমির উপর নির্মীয়মান আধুনিক স্থাপত্যের আস-সুন্নাহ মসজিদ কমপ্লেক্স (Mosjid Complex)। ৪-৫ তলা আরসিসি স্ট্রাকচারাল ফ্রেম, লাল ইটের গাঁথুনি, নামাজ হল ও সুউচ্চ মিনার।
+        </p>
+
+        <div class="zone-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">প্লট / ব্লক:</span>
+            <span class="meta-val" id="zone-plot">ব্লক-সি, সানভ্যালি</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">দূরত্ব (Approx):</span>
+            <span class="meta-val" id="zone-distance">০ মিটার (প্রধান গেট)</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">জিপিএস কোঅর্ডিনেট:</span>
+            <span class="meta-val" id="zone-coords">23.790820° N, 90.441000° E</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">সংলগ্ন রাস্তা:</span>
+            <span class="meta-val" id="zone-road">৪০ ফুট প্রশস্ত এভিনিউ</span>
+          </div>
+        </div>
+
+        <div class="sheet-actions">
+          <button class="action-btn primary" id="btn-fly-zone">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            এখানে নিয়ে চলো (Fly To)
+          </button>
+          <button class="action-btn secondary" id="btn-copy-link" title="লোকেশন লিংক কপি করুন">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            কপি লিংক
+          </button>
+          <button class="action-btn secondary" id="btn-share-zone">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            শেয়ার
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Live Event Program Schedule -->
+    <div class="app-modal" id="modal-schedule">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">⏰</span>
+            <div>
+              <h3>গ্র্যান্ড রিইউনিয়ন ২০২৬ - অফিশিয়াল ইভেন্ট শিডিউল</h3>
+              <p>যে কোনো সেশনে ক্লিক করলে ৩ডি ম্যাপে সরাসরি ভেন্যুতে নিয়ে যাবে</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body schedule-list">
+          <!-- S01: 7:45 AM -->
+          <div class="schedule-item" data-zone="registration" data-time="465">
+            <div class="sched-time">সকাল ০৭:৪৫</div>
+            <div class="sched-info">
+              <h4>রিপোর্টিং ও আগমন</h4>
+              <p>স্থান: সেন্ট্রাল গেট ও প্রমোনাড এন্ট্রি (নিবন্ধন কিট ও ব্যাজ বিতরণ)</p>
+            </div>
+            <span class="sched-pill">আগমন</span>
+          </div>
+
+          <!-- S02: 8:00 - 8:30 AM (Red Highlighted) -->
+          <div class="schedule-item highlight-red active" data-zone="kacchi" data-time="480">
+            <div class="sched-time red-time">০৮:০০ - ০৮:৩০</div>
+            <div class="sched-info">
+              <h4>🔴 নাশতা বিতরণ ও স্বাগত বক্তব্য</h4>
+              <p>স্থান: ডাইনিং প্যাভিলিয়ন ও ফুড ভ্যান (বিশেষ সাংগঠনিক সেশন)</p>
+            </div>
+            <span class="sched-pill live">চলমান</span>
+          </div>
+
+          <!-- S03: 8:45 - 1:00 PM -->
+          <div class="schedule-item" data-zone="swadesh_field" data-time="525">
+            <div class="sched-time">০৮:৪৫ - ০১:০০</div>
+            <div class="sched-info">
+              <h4>ফুটবল, ক্রিকেট, ইনডোর গেমস ও সেশন</h4>
+              <p>স্থান: স্বদেশ খেলার মাঠ (ক্রিকেট টুর্নামেন্ট), চায়না মাঠ (ফুটবল টুর্নামেন্ট), সানভ্যালি স্পোর্টস শেড (ইনডোর গেমস)</p>
+            </div>
+            <span class="sched-pill">ক্রীড়া উৎসব</span>
+          </div>
+
+          <!-- S04: 1:00 - 2:30 PM -->
+          <div class="schedule-item" data-zone="mosque" data-time="780">
+            <div class="sched-time">০১:০০ - ০২:৩০</div>
+            <div class="sched-info">
+              <h4>নামাজ, মধ্যাহ্নভোজ ও বিরতি</h4>
+              <p>স্থান: আস-সুন্নাহ মসজিদ কমপ্লেক্স (নামাজের স্থান) ও কাচ্চি ডাইনিং ভ্যান</p>
+            </div>
+            <span class="sched-pill">নামাজ ও ভোজ</span>
+          </div>
+
+          <!-- S05: 2:30 - 3:00 PM (Parallel Tracks) -->
+          <div class="schedule-item parallel-track" data-zone="stage" data-time="870">
+            <div class="sched-time purple-time">০২:৩০ - ০৩:০০</div>
+            <div class="sched-info">
+              <h4>⚡ কুইজ প্রতিযোগিতা ও ফাইনাল খেলা</h4>
+              <p>স্থান: মূল মঞ্চ (কুইজ প্রতিযোগিতা) | <strong>সমান্তরাল:</strong> স্বদেশ মাঠ (ক্রিকেট) ও চায়না মাঠ (ফুটবল ফাইনাল)</p>
+            </div>
+            <span class="sched-pill parallel">সমান্তরাল ট্র্যাক</span>
+          </div>
+
+          <!-- S06: 3:00 - 4:30 PM -->
+          <div class="schedule-item" data-zone="stage" data-time="900">
+            <div class="sched-time">০৩:০০ - ০৪:৩০</div>
+            <div class="sched-info">
+              <h4>সাংস্কৃতিক অনুষ্ঠান</h4>
+              <p>স্থান: গ্র্যান্ড রিইউনিয়ন মূল মঞ্চ (নাশিদ, স্মৃতিচারণ, আবৃত্তি ও নাটক)</p>
+            </div>
+            <span class="sched-pill">মূল মঞ্চ</span>
+          </div>
+
+          <!-- S07: 4:30 - 4:45 PM -->
+          <div class="schedule-item" data-zone="mosque" data-time="1020">
+            <div class="sched-time green-time">০৪:৩০ - ০৪:৪৫</div>
+            <div class="sched-info">
+              <h4>🕌 আসরের নামাজ (আজান ০৪:১৫)</h4>
+              <p>স্থান: আস-সুন্নাহ মসজিদ কমপ্লেক্স নামাজ হল (৪:১৫ আজান, ৪:৩০ জামাত)</p>
+            </div>
+            <span class="sched-pill prayer">জামাত</span>
+          </div>
+
+          <!-- S08: 4:45 - 5:15 PM -->
+          <div class="schedule-item" data-zone="stage" data-time="1035">
+            <div class="sched-time">০৪:৪৫ - ০৫:১৫</div>
+            <div class="sched-info">
+              <h4>🎁 র‍্যাফেল ড্র ও পুরস্কার বিতরণী অনুষ্ঠান</h4>
+              <p>স্থান: গ্র্যান্ড রিইউনিয়ন মূল মঞ্চ (চ্যাম্পিয়ন ট্রফি, মেগা ড্র ও বিদায়ী মোনাজাত)</p>
+            </div>
+            <span class="sched-pill gold">সমাপনী</span>
+          </div>
+
+          <!-- Official Special Instructions Card -->
+          <div class="schedule-instructions-card">
+            <div class="inst-header">
+              <span class="inst-icon">📌</span>
+              <strong>বিশেষ নির্দেশনা (কার্যক্রম পরিচালনার অফিশিয়াল নিয়মাবলী):</strong>
+            </div>
+            <ul class="inst-list">
+              <li><strong>১. পৃথক ক্রীড়া ভেন্যু:</strong> ফুটবল, ক্রিকেট ও ইনডোর গেমসের আয়োজন সম্পূর্ণ পৃথক স্থানে পরিচালিত হবে।</li>
+              <li><strong>২. সমান্তরাল কার্যক্রম:</strong> দুপুর ২:৩০-৩:০০টার মধ্যে কুইজ প্রতিযোগিতার পাশাপাশি ফুটবল ও ক্রিকেট ফাইনাল সমান্তরালভাবে চলবে।</li>
+              <li><strong>৩. কুইজ ফলব্যাক:</strong> ফাইনাল খেলা আগেই শেষ হয়ে গেলে নির্ধারিত সময়ে শুধু কুইজ প্রতিযোগিতা অনুষ্ঠিত হবে।</li>
+              <li><strong>৪. আসরের নামাজ:</strong> বিকেল ৪:১৫টায় আজানের পর ৪:৩০টার মধ্যে প্রস্তুতি ও অজু সম্পন্ন করে ৪:৩০-৪:৪৫-এ জামাত সম্পন্ন করা হবে।</li>
+              <li><strong>৫. সমাপনী ড্র:</strong> র‍্যাফেল ড্র ও পুরস্কার বিতরণী অনুষ্ঠান বিকেল ৪:৩০টা থেকে ৫:০০/৫:১৫-এর মধ্যে সম্পন্ন হবে।</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    </div>
+
+    <!-- Modal: Nearby Amenities Directory (Google Maps Data) -->
+    <div class="app-modal" id="modal-nearby">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">📍</span>
+            <div>
+              <h3>আশপাশের জরুরি সুবিধাসমূহ (Google Maps Verified)</h3>
+              <p>সাঁতারকুল, বাড্ডা, ১০০ ফিট মাদানী এভিনিউ ও বারিধারা/বসুন্ধরা অঞ্চল</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="amenity-tabs">
+          <button class="amenity-tab-btn active" data-tab="emergency">🏥 হাসপাতাল ও ফার্মেসি</button>
+          <button class="amenity-tab-btn" data-tab="hotels">🏨 হোটেল ও গেস্ট স্টে</button>
+          <button class="amenity-tab-btn" data-tab="fuel">⛽ সিএনজি ও ফুয়েল পাম্প</button>
+          <button class="amenity-tab-btn" data-tab="food">🍽️ রেস্তোরাঁ ও ক্যাফে</button>
+        </div>
+        <div class="modal-body amenity-list" id="amenity-list-container">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Google Maps Navigation & Approaches -->
+    <div class="app-modal" id="modal-gmaps">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">🗺️</span>
+            <div>
+              <h3>গুগল ম্যাপস লাইভ নেভিগেশন ও আগমন রুট</h3>
+              <p>গন্তব্য: আস-সুন্নাহ মসজিদ কমপ্লেক্স (23.790820° N, 90.441000° E)</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body gmaps-body">
+          <div class="gmaps-hero-action">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=23.790820,90.441000" target="_blank" rel="noopener" class="gmaps-direct-launch-btn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+              </svg>
+              <span>সরাসরি Google Maps অ্যাপে লাইভ রুট চালু করুন</span>
+            </a>
+          </div>
+
+          <div class="route-cards-container">
+            <div class="route-card">
+              <div class="route-badge">রুট ১ (প্রগতি সরণি / বাড্ডা)</div>
+              <h4>উত্তর বাড্ডা লিংক রোড থেকে সাঁতারকুল মেইন রোড</h4>
+              <p>প্রগতি সরণি (উত্তর বাড্ডা) → সাঁতারকুল বাজার রোড → সানভ্যালি আবাসন প্রধান প্রবেশদ্বার → ৪০ ফুট সেন্ট্রাল এভিনিউ।</p>
+              <div class="route-meta">
+                <span>দূরত্ব: ৩.২ কিমি</span>
+                <span>সময়: ১২-১৫ মিনিট</span>
+              </div>
+            </div>
+
+            <div class="route-card">
+              <div class="route-badge">রুট ২ (হাতিরঝিল / রামপুরা)</div>
+              <h4>১০০ ফিট মাদানী এভিনিউ (UIU সংলগ্ন) এক্সপ্রেস লিংক</h4>
+              <p>রামপুরা ব্রিজ / নতুন বাজার → ১০০ ফিট মাদানী এভিনিউ → ইউনাইটেড ইন্টারন্যাশনাল ইউনিভার্সিটি (UIU) পার হয়ে সানভ্যালি সংযোগ ব্রিজ।</p>
+              <div class="route-meta">
+                <span>দূরত্ব: ৪.৫ কিমি</span>
+                <span>সময়: ১৫-২০ মিনিট</span>
+              </div>
+            </div>
+
+            <div class="route-card">
+              <div class="route-badge">রুট ৩ (বিমানবন্দর / কুড়িল)</div>
+              <h4>কুড়িল ফ্লাইওভার হয়ে ৩০০ ফিট পূর্বাচল এক্সপ্রেসওয়ে</h4>
+              <p>কুড়িল চৌরাস্তা → ৩০০ ফিট এক্সপ্রেসওয়ে → স্বদেশ সানভ্যালি উত্তর তোরণ ও ড্রপ-অফ জোন।</p>
+              <div class="route-meta">
+                <span>দূরত্ব: ৯.৫ কিমি</span>
+                <span>সময়: ২০-২৫ মিনিট</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <button class="action-btn secondary small" id="btn-measure-clear" style="display:none; margin-top:8px;">🔄 নতুন পরিমাপ</button>
+      </div>
+    </div>
+
+
+    </div>
+
+    <!-- Modal: Smartphone QR Code Handoff -->
+    <div class="app-modal" id="modal-qr">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card qr-card">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">📲</span>
+            <div>
+              <h3>মোবাইল ফোনে ৩ডি ম্যাপ ওপেন করুন</h3>
+              <p>ক্যামেরা দিয়ে নিচের QR কোডটি স্ক্যান করুন অথবা সরাসরি লিংকে ট্যাপ করুন</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body qr-body">
+          <div class="qr-code-box" id="qr-code-box">
+            <!-- Dynamic SVG QR Code will be injected here -->
+          </div>
+          <div class="qr-info">
+            <div class="qr-link-item">
+              <span class="qr-label">🌐 লোকাল ৩ডি ওয়েব পোর্টাল:</span>
+              <a href="http://10.13.108.42:3000" target="_blank" class="qr-url" id="qr-local-url">http://10.13.108.42:3000</a>
+            </div>
+            <div class="qr-link-item">
+              <span class="qr-label">🛰️ গুগল ম্যাপস জিপিএস নেভিগেশন:</span>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=23.790820,90.441000" target="_blank" class="qr-url">23.790820° N, 90.441000° E (As-Sunnah Mosque)</a>
+            </div>
+            <p class="qr-tip">💡 একই ওয়াইফাই বা হটস্পটে যুক্ত যেকোনো স্মার্টফোন বা ট্যাবলেটের ক্রোম/সাফারি ব্রাউজারে ৩ডি ডিজিটাল টুইন ম্যাপ কাজ করবে।</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    </div>
+
+    <!-- Modal: Interactive Point-to-Point Internal Venue Walking Navigation System -->
+    <div class="app-modal" id="modal-route-planner">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">🧭</span>
+            <div>
+              <h3>অভ্যন্তরীণ পদচারী পথপ্রদর্শক (Walk Navigator)</h3>
+              <p>ভেন্যুর যেকোনো এক স্থান থেকে অন্য স্থানে যাওয়ার নিখুঁত হাঁটার রুট ও দূরত্ব</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="route-select-grid">
+            <div class="route-field">
+              <label for="route-from">🚩 কোথা থেকে (Start Point):</label>
+              <select id="route-from" class="route-dropdown"></select>
+            </div>
+            <div class="route-swap-btn" id="btn-swap-route" title="দিক পরিবর্তন করুন">⇄</div>
+            <div class="route-field">
+              <label for="route-to">🎯 কোথায় যাবেন (Destination):</label>
+              <select id="route-to" class="route-dropdown"></select>
+            </div>
+          </div>
+
+          <!-- Quick Navigation Presets -->
+          <div class="quick-routes-label">জনপ্রিয় দ্রুত রুটসমূহ:</div>
+          <div class="quick-routes-chips">
+            <button class="quick-chip" data-from="mosque" data-to="kacchi">🕌 মসজিদ কমপ্লেক্স → 🚚 কাচ্চি ভ্যান</button>
+            <button class="quick-chip" data-from="registration" data-to="sports">🎫 রেজিস্ট্রেশন → ⚽ চায়না ফিল্ড</button>
+            <button class="quick-chip" data-from="kacchi" data-to="stage">🚚 কাচ্চি → 🎤 মূল মঞ্চ</button>
+            <button class="quick-chip" data-from="mosque" data-to="kash">🕌 মসজিদ কমপ্লেক্স → 🌾 কাশবন ডেক</button>
+            <button class="quick-chip" data-from="sports" data-to="wc">⚽ খেলার মাঠ → 🚻 WC</button>
+          </div>
+
+          <!-- Calculated Route Summary Card -->
+          <div class="route-calc-card" id="route-calc-card">
+            <div class="calc-metric">
+              <span class="calc-label">মোট হাঁটার দূরত্ব:</span>
+              <span class="calc-val" id="calc-distance">৬৫ মিটার</span>
+            </div>
+            <div class="calc-metric">
+              <span class="calc-label">আনুমানিক সময়:</span>
+              <span class="calc-val" id="calc-duration">১ মিনিট</span>
+            </div>
+            <div class="calc-metric">
+              <span class="calc-label">গতিপথ:</span>
+              <span class="calc-val" id="calc-terrain">বাঁধানো প্রমোনাড পেভমেন্ট</span>
+            </div>
+          </div>
+
+          <div class="planner-actions">
+            <button class="action-btn primary" id="btn-draw-custom-route">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              ৩ডি ম্যাপে পথ আঁকুন ও দেখুন
+            </button>
+            <button class="action-btn secondary" id="btn-start-route-tour">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              ক্যামেরা সফর শুরু করুন
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    </div>
+
+    <!-- Ground-Level Walkthrough Mode Floating HUD Controller -->
+    <div class="walkthrough-hud" id="walkthrough-hud">
+      <div class="hud-content">
+        <button class="hud-btn" id="btn-hud-prev" title="পূর্ববর্তী স্পট">⏮️ পূর্ববর্তী</button>
+        <div class="hud-status">
+          <div class="hud-title" id="hud-stop-title">🚶‍♂️ হাঁটার স্পট: ১/৯ - মূল প্রবেশ গেট</div>
+          <div class="hud-sub" id="hud-stop-sub">৪০ ফুট সেন্ট্রাল এভিনিউ থেকে প্রমোনাডে প্রবেশ</div>
+        </div>
+        <button class="hud-btn" id="btn-hud-next" title="পরবর্তী স্পট">পরবর্তী ⏭️</button>
+        <button class="hud-btn exit" id="btn-hud-exit" title="ওয়াকথ্রু মোড বন্ধ করুন">⏹️ প্রস্থান</button>
+      </div>
+    </div>
+    <!-- 2D Google Maps Radar Mini-Map HUD -->
+    <div class="mini-map-hud" id="mini-map-hud">
+      <div class="mini-map-header">
+        <span class="mini-map-title">🗺️ রাডার মিনি-ম্যাপ</span>
+        <button class="mini-map-toggle" id="btn-toggle-minimap" title="মিনিমাইজ / ম্যাক্সিমাইজ">−</button>
+      </div>
+      <div class="mini-map-body" id="mini-map-body">
+        <canvas id="minimap-canvas" width="220" height="130"></canvas>
+        <div class="minimap-hint">💡 ম্যাপে ট্যাপ করে সরাসরি ৩ডি ক্যামেরা সরান</div>
+      </div>
+    </div>
+
+    <!-- Drone Tour Floating HUD Controller -->
+    <div class="drone-hud" id="drone-hud">
+      <div class="drone-hud-inner">
+        <div class="drone-info">
+          <div class="drone-badge">🚁 ড্রোন সিনেমাটিক ওভারফ্লাইট</div>
+          <div class="drone-target-name" id="drone-target-name">আস-সুন্নাহ মসজিদ কমপ্লেক্সের উপর দিয়ে উড্ডয়ন...</div>
+        </div>
+        <div class="drone-controls">
+          <button class="drone-btn" id="btn-drone-pause">⏸️ থামুন</button>
+          <button class="drone-btn" id="btn-drone-speed">⏩ ১x</button>
+          <button class="drone-btn exit" id="btn-drone-exit">⏹️ প্রস্থান</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Alumni Batch Directory & Seating Locator -->
+    <div class="app-modal" id="modal-batches">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">👥</span>
+            <div>
+              <h3>অ্যালামনাই ব্যাচ ডিরেক্টরি ও বসার স্থান</h3>
+              <p>সকল ব্যাচের নির্দিষ্ট প্যাভিলিয়ন, টেবিল নম্বর ও ফটো সেশন শিডিউল</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="batch-search-box">
+            <input type="text" id="batch-search-input" placeholder="ব্যাচ খুঁজুন (যেমন: 2004, 1998, 2012)...">
+          </div>
+          <div class="batch-list-container" id="batch-list-container">
+            <!-- Dynamically populated batch cards -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    </div>
+
+    <!-- Modal: Organizer Live Announcement Broadcaster -->
+    <div class="app-modal" id="modal-broadcast">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">📢</span>
+            <div>
+              <h3>অর্গানাইজার লাইভ ব্রডকাস্ট কনসোল</h3>
+              <p>সকল অংশগ্রহণকারীর স্ক্রিনে তাৎক্ষণিক জরুরি ঘোষণা বা অ্যালার্ট পুশ করুন</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="quick-broadcast-label">জনপ্রিয় রেডিমেড ঘোষণাসমূহ:</div>
+          <div class="broadcast-presets">
+            <button class="broadcast-preset-btn" data-msg="🕌 আসরের নামাজের জামাত প্রস্তুতি চলছে (মসজিদ কমপ্লেক্স বিকাল ৪:১৫)">🕌 আসর জামাত প্রস্তুতি (৪:১৫)</button>
+            <button class="broadcast-preset-btn" data-msg="🍲 কাচ্চি ভোজ ও ঐতিহ্যবাহী বোরহানি বিতরণ শুরু হয়েছে (ফুড জোন)">🍲 কাচ্চি বিতরণ শুরু হয়েছে</button>
+            <button class="broadcast-preset-btn" data-msg="🏏 চায়না ফিল্ডে রিইউনিয়ন ক্রিকেট টুর্নামেন্টের ফাইনাল ম্যাচ শুরু!">🏏 ক্রিকেট ফাইনাল ম্যাচ শুরু</button>
+            <button class="broadcast-preset-btn" data-msg="🎤 মূল মঞ্চে গ্র্যান্ড সাংস্কৃতিক সন্ধ্যা ও স্মৃতিচারণ শুরু হয়েছে!">🎤 মূল মঞ্চে কনসার্ট শুরু</button>
+            <button class="broadcast-preset-btn" data-msg="🌾 কাশবন ভিউ ডেকে সূর্যাস্তের গোল্ডেন আওয়ার ফটোসেশন চলছে!">🌾 কাশবন সূর্যাস্ত ফটোসেশন</button>
+          </div>
+          <div class="custom-broadcast-form">
+            <label for="custom-broadcast-text">কাস্টম ঘোষণা লিখুন:</label>
+            <input type="text" id="custom-broadcast-text" placeholder="জরুরি বার্তা এখানে লিখুন...">
+            <button class="action-btn primary" id="btn-push-broadcast">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+              এখনই ব্রডকাস্ট করুন
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- As-Sunnah Mosque 5-Level Architectural Floor Cutaway Explorer -->
+    <div class="app-modal" id="modal-floorplan">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">🕌</span>
+            <div>
+              <h3>আস-সুন্নাহ মসজিদ কমপ্লেক্স (Mosjid Complex - ৩২ কাঠা প্রকল্প)</h3>
+              <p>৫-স্তরের স্থাপত্যিক ফ্লোর প্ল্যান, ধারণক্ষমতা ও সুবিধা গাইড</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="floorplan-layout">
+            <div class="floor-nav-pills">
+              <button class="floor-pill active" data-level="1">
+                <span class="floor-badge">L1</span>
+                <div class="floor-pill-info">
+                  <strong>নিচতলা (Ground Floor)</strong>
+                  <small>অজুখানা, জুতা লকার ও প্রধান প্রবেশ</small>
+                </div>
+              </button>
+              <button class="floor-pill" data-level="2">
+                <span class="floor-badge">L2</span>
+                <div class="floor-pill-info">
+                  <strong>১ম তলা (1st Floor)</strong>
+                  <small>মূল জামাত নামাজ হল (২,৫০০+ পুরুষ)</small>
+                </div>
+              </button>
+              <button class="floor-pill" data-level="3">
+                <span class="floor-badge">L3</span>
+                <div class="floor-pill-info">
+                  <strong>২য় তলা (2nd Floor)</strong>
+                  <small>মহিলা নামাজ কর্নার ও মেজানাইন (১,০০০+)</small>
+                </div>
+              </button>
+              <button class="floor-pill" data-level="4">
+                <span class="floor-badge">L4</span>
+                <div class="floor-pill-info">
+                  <strong>৩য় তলা (3rd Floor)</strong>
+                  <small>রিসার্চ লাইব্রেরি ও মিডিয়া স্টুডিও</small>
+                </div>
+              </button>
+              <button class="floor-pill" data-level="5">
+                <span class="floor-badge">L5</span>
+                <div class="floor-pill-info">
+                  <strong>৪র্থ তলা (Rooftop Pavilion)</strong>
+                  <small>গ্লাস প্যাভিলিয়ন ও সানভ্যালি গার্ডেন ডেক</small>
+                </div>
+              </button>
+            </div>
+            <div class="floor-detail-card" id="floor-detail-content">
+              <!-- Dynamically populated floor detail -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <button class="action-btn secondary small" id="btn-measure-clear" style="display:none; margin-top:8px;">🔄 নতুন পরিমাপ</button>
+      </div>
+    </div>
+
+    <!-- Real-World Google Maps Transit & Turn-by-Turn Navigator -->
+    <div class="app-modal" id="modal-transit">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">🚗</span>
+            <div>
+              <h3>ঢাকা সিটির প্রধান হাব থেকে সানভ্যালির ট্রানজিট রুট</h3>
+              <p>গুগল ম্যাপস নেভিগেশন, দূরত্ব, আনুমানিক সময় ও টার্ন-বাই-টার্ন পথনির্দেশ</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body transit-body">
+          <div class="transit-hub-grid" id="transit-hub-container">
+            <!-- Dynamically populated 5 hubs -->
+          </div>
+          <div class="transit-gmaps-footer">
+            <div class="gmaps-coords-box">
+              <span class="coord-tag">📍 ভেন্যু স্থানাঙ্ক:</span>
+              <code>23.790820° N, 90.441000° E</code>
+              <span class="address-tag">স্বদেশ সানভ্যালি আবাসন, ব্লক-সি, সাঁতারকুল, বাড্ডা, ঢাকা</span>
+            </div>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=23.790820,90.441000" target="_blank" rel="noopener" class="action-btn primary gmaps-launch-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+              </svg>
+              গুগল ম্যাপস অ্যাপে লাইভ GPS নেভিগেশন চালু করুন
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alumni Reunion 3D Postcard / Virtual Photo Booth -->
+    <div class="app-modal" id="modal-selfie">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card selfie-card">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-icon">📸</span>
+            <div>
+              <h3>গ্র্যান্ড রিইউনিয়ন ২০২৬ স্মারক ফটো বুথ</h3>
+              <p>৩ডি ভেন্যুর আস-সুন্নাহ মসজিদ ও কাশবনের সাথে আপনার স্মারক পোস্টকার্ড তৈরি করুন</p>
+            </div>
+          </div>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body selfie-body">
+          <div class="postcard-preview-wrap">
+            <canvas id="postcard-canvas" width="960" height="600"></canvas>
+          </div>
+          <div class="postcard-controls">
+            <div class="control-group">
+              <label>আপনার ব্যাচ নির্বাচন করুন:</label>
+              <select id="selfie-batch-select" class="form-select">
+                <option value="Batch '04">অ্যালামনাই ব্যাচ '০৪ (Alumni Batch '04)</option>
+                <option value="Batch '98">অ্যালামনাই ব্যাচ '৯৮ (Alumni Batch '98)</option>
+                <option value="Batch '00">অ্যালামনাই ব্যাচ '০০ (Alumni Batch '00)</option>
+                <option value="Batch '08">অ্যালামনাই ব্যাচ '০৮ (Alumni Batch '08)</option>
+                <option value="Batch '12">অ্যালামনাই ব্যাচ '১২ (Alumni Batch '12)</option>
+                <option value="Batch '16">অ্যালামনাই ব্যাচ '১৬ (Alumni Batch '16)</option>
+                <option value="Batch '20">অ্যালামনাই ব্যাচ '২০ (Alumni Batch '20)</option>
+                <option value="Batch '24">অ্যালামনাই ব্যাচ '২৪ (Alumni Batch '24)</option>
+                <option value="Grand Reunion 2026">সকল ব্যাচ ও শুভাকাঙ্ক্ষী (Grand Reunion 2026)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>পোস্টকার্ড ফ্রেম থিম:</label>
+              <div class="frame-style-pills">
+                <button class="frame-pill active" data-frame="golden">✨ গোল্ডেন প্রিমিয়াম</button>
+                <button class="frame-pill" data-frame="islamic">🕌 ইসলামিক গ্রিন</button>
+                <button class="frame-pill" data-frame="autumn">🌾 কাশবন শরৎ</button>
+              </div>
+            </div>
+            <div class="selfie-btn-row">
+              <button class="action-btn secondary" id="btn-snap-viewport">
+                🔄 ৩ডি ভিউ ক্যাপচার করুন
+              </button>
+              <button class="action-btn primary" id="btn-download-postcard">
+                💾 স্মারক পোস্টকার্ড ডাউনলোড (HD)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <button class="action-btn secondary small" id="btn-measure-clear" style="display:none; margin-top:8px;">🔄 নতুন পরিমাপ</button>
+      </div>
+    </div>
+
+
+    <!-- Modal: Proximity Friends Radar -->
+    <div class="app-modal" id="modal-friends">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">📍</span>
+            <div>
+              <h3>বন্ধু খুঁজুন ও প্রক্সিমিটি রাডার</h3>
+              <p class="modal-subtitle">সানভ্যালিতে সহপাঠীদের রিয়েল-টাইম দূরত্ব ও অবস্থান নির্দেশক (১:১ মিটার স্কেল)</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-friends">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="friends-filter-bar">
+            <input type="text" id="friends-search-input" placeholder="🔍 বন্ধুর নাম বা মোবাইল দিয়ে খুঁজুন...">
+            <div class="batch-quick-filter" id="friends-batch-filter">
+              <button class="filter-chip active" data-batch="all">সকল ব্যাচ</button>
+              <button class="filter-chip" data-batch="'04">ব্যাচ '০৪</button>
+              <button class="filter-chip" data-batch="'08">ব্যাচ '০৮</button>
+              <button class="filter-chip" data-batch="'12">ব্যাচ '১২</button>
+              <button class="filter-chip" data-batch="'16">ব্যাচ '১৬</button>
+              <button class="filter-chip" data-batch="'20">ব্যাচ '২০</button>
+            </div>
+          </div>
+          <div class="friends-list" id="friends-list-container">
+            <!-- Dynamically populated via app.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Alumni Digital Memory Tree & Guestbook Wall -->
+    <div class="app-modal" id="modal-guestbook">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">💌</span>
+            <div>
+              <h3>স্মৃতি চিরন্তন - ডিজিটাল মেমোরি ওয়াল ও গেস্টবুক</h3>
+              <p class="modal-subtitle">পুনর্মিলনীর প্রিয় মুহূর্ত ও শুভেচ্ছা বার্তা ৩ডি মেমোরি তারায় সংরক্ষণ করুন</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-guestbook">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="guestbook-layout">
+            <div class="guestbook-form-box">
+              <h4>আপনার স্মৃতি বা শুভেচ্ছা লিখুন</h4>
+              <form id="guestbook-form">
+                <div class="form-group">
+                  <label>আপনার নাম:</label>
+                  <input type="text" id="gb-name" required placeholder="উদা: মাহমুদ হাসান">
+                </div>
+                <div class="form-group">
+                  <label>আপনার ব্যাচ:</label>
+                  <select id="gb-batch" required>
+                    <option value="Batch '04">ব্যাচ '০৪</option>
+                    <option value="Batch '08">ব্যাচ '০৮</option>
+                    <option value="Batch '12">ব্যাচ '১২</option>
+                    <option value="Batch '16">ব্যাচ '১৬</option>
+                    <option value="Batch '20">ব্যাচ '২০</option>
+                    <option value="Batch '24">ব্যাচ '২৪</option>
+                    <option value="Alumni Guest">শুভাকাঙ্ক্ষী / অতিথি</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>স্মৃতিচারণ বা বার্তা:</label>
+                  <textarea id="gb-message" rows="3" required placeholder="পুরনো দিনের কোনো মজার স্মৃতি বা বন্ধুদের জন্য ভালোবাসা..."></textarea>
+                </div>
+                <button type="submit" class="action-btn primary full-width">✨ ৩ডি মেমোরি ওয়ালে যুক্ত করুন</button>
+              </form>
+            </div>
+            <div class="guestbook-wall-box">
+              <div class="guestbook-wall-header">
+                <h4>সংরক্ষিত স্মৃতিকথা (<span id="guestbook-count">৫</span>টি)</h4>
+                <button class="btn-stars-fly" id="btn-view-memory-stars" title="৩ডি মেমোরি নক্ষত্রপুঞ্জ দেখুন">⭐ ৩ডি স্মৃতি তারা</button>
+              </div>
+              <div class="memory-cards-stream" id="guestbook-stream">
+                <!-- Dynamically populated via app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <button class="action-btn secondary small" id="btn-measure-clear" style="display:none; margin-top:8px;">🔄 নতুন পরিমাপ</button>
+      </div>
+    </div>
+
+    <!-- Modal: North Parking & Real-Time EV Allocator -->
+    <div class="app-modal" id="modal-parking">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🅿️</span>
+            <div>
+              <h3>উত্তর পার্কিং চত্বর ও ইভি চার্জিং হাব</h3>
+              <p class="modal-subtitle">সানভ্যালির প্রবেশমুখে ১২০+ গাড়ির সুব্যবস্থা ও লাইভ খালি স্লট ট্র্যাকার</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-parking">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="parking-stats-grid">
+            <div class="parking-stat-card" data-type="microbus">
+              <span class="stat-icon">🚐</span>
+              <div class="stat-info">
+                <h4>মাইক্রোবাস / এসইউভি</h4>
+                <div class="slot-counter"><strong class="avail">৩৫</strong> / ৪০টি খালি</div>
+                <div class="slot-bar"><div class="slot-fill" style="width: 87.5%"></div></div>
+              </div>
+            </div>
+            <div class="parking-stat-card" data-type="sedan">
+              <span class="stat-icon">🚗</span>
+              <div class="stat-info">
+                <h4>প্রাইভেট কার / সেডান</h4>
+                <div class="slot-counter"><strong class="avail">৫২</strong> / ৬০টি খালি</div>
+                <div class="slot-bar"><div class="slot-fill" style="width: 86.6%"></div></div>
+              </div>
+            </div>
+            <div class="parking-stat-card" data-type="motorcycle">
+              <span class="stat-icon">🏍️</span>
+              <div class="stat-info">
+                <h4>মোটরসাইকেল</h4>
+                <div class="slot-counter"><strong class="avail">১৮</strong> / ২০টি খালি</div>
+                <div class="slot-bar"><div class="slot-fill" style="width: 90%"></div></div>
+              </div>
+            </div>
+            <div class="parking-stat-card highlight" data-type="ev">
+              <span class="stat-icon">⚡</span>
+              <div class="stat-info">
+                <h4>ইভি ফাস্ট চার্জার (DC 60kW)</h4>
+                <div class="slot-counter"><strong class="avail">৪</strong> / ৫টি খালি</div>
+                <div class="slot-bar"><div class="slot-fill ev" style="width: 80%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="parking-guidelines">
+            <div class="gate-status-pill open">🟢 উত্তর প্রধান তোরণ: উন্মুক্ত (সাঁতারকুল লিঙ্ক রোড)</div>
+            <div class="gate-status-pill open">🟢 ভিআইপি ও এম্বুলেন্স লেন: ক্লিয়ার</div>
+            <div class="gate-status-pill">⏱️ ফ্রি পার্কিং ও ভ্যালেট সহায়তা সক্রিয়</div>
+          </div>
+          <button class="action-btn primary full-width" id="btn-focus-parking">
+            🅿️ ৩ডি ম্যাপে পার্কিং চত্বরে চলুন
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: 3D Stage Director & Live Performance Controller -->
+    <div class="app-modal" id="modal-stage">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🎭</span>
+            <div>
+              <h3>গ্র্যান্ড রিইউনিয়ন ৩ডি স্টেজ ডিরেক্টর</h3>
+              <p class="modal-subtitle">মূল মঞ্চের কনসার্ট আলোকসজ্জা, লেজার শো ও ভিআইপি ক্যামেরা কন্ট্রোল</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-stage">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="stage-controls-grid">
+            <div class="stage-ctrl-box">
+              <h4>কনসার্ট আলোকসজ্জা সুইচ</h4>
+              <div class="toggle-row">
+                <span>মঞ্চ ফ্লাডলাইট (Floodlights)</span>
+                <button class="toggle-switch active" id="btn-toggle-floodlights">চালু</button>
+              </div>
+              <div class="toggle-row">
+                <span>স্পটলাইট ট্র্যাকার (Spotlight)</span>
+                <button class="toggle-switch active" id="btn-toggle-spotlight">চালু</button>
+              </div>
+              <div class="toggle-row">
+                <span>লেজার বিম স্ট্রোব (Laser FX)</span>
+                <button class="toggle-switch" id="btn-toggle-lasers">বন্ধ</button>
+              </div>
+            </div>
+            <div class="stage-ctrl-box">
+              <h4>স্টেজ ক্যামেরা ডিরেকশন</h4>
+              <button class="stage-cam-btn active" id="btn-stage-cam-front">🪑 ভিআইপি ফ্রন্ট-রো দর্শক ভিউ</button>
+              <button class="stage-cam-btn" id="btn-stage-cam-podium">🎤 পোডিয়াম / স্পিকার আই-লেভেল</button>
+              <button class="stage-cam-btn" id="btn-stage-cam-wide">🏟️ ভেন্যু প্যানোরামিক এরিয়াল</button>
+            </div>
+          </div>
+          <div class="stage-program-preview">
+            <h4>চলমান মঞ্চ প্রোগ্রাম: <strong>জাতীয় স্মৃতিচারণ ও অ্যালামনাই সম্মাননা</strong></h4>
+            <p>শব্দ ও আলো সমন্বয়ে পুরো উৎসব প্রমোনাড জুড়ে আমেজ সঞ্চারিত হচ্ছে।</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Emergency SOS Hub -->
+    <div class="app-modal" id="modal-sos">
+      <div class="modal-card">
+        <div class="modal-header urgent-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🚨</span>
+            <div>
+              <h3 style="color:#ef4444;">জরুরি চিকিৎসা ও নিরাপত্তা SOS সেবা</h3>
+              <p class="modal-subtitle">ইভেন্ট প্রাঙ্গণে তাত্ক্ষণিক ফার্স্ট এইড ও নিরাপত্তা রেসপন্স টিম</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-sos">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="sos-action-banner">
+            <button class="sos-big-trigger" id="btn-trigger-sos-beacon">
+              🚨 আমার লোকেশনে জরুরি রেসপন্স টিম পাঠান
+            </button>
+            <p class="sos-note">বাটনে ট্যাপ করলে আপনার ৩ডি অবস্থানে লাল ইমার্জেন্সি বিকন স্থাপন হবে এবং ভলান্টিয়ার টিমে সংকেত যাবে।</p>
+          </div>
+          <div class="sos-contacts-list">
+            <a href="tel:999" class="sos-contact-item">
+              <span class="sos-icon">🚓</span>
+              <div>
+                <strong>জাতীয় জরুরি সেবা (পুলিশ/অ্যাম্বুলেন্স)</strong>
+                <span class="phone-link">কল করুন: ৯৯৯</span>
+              </div>
+            </a>
+            <a href="tel:01711000111" class="sos-contact-item">
+              <span class="sos-icon">🏥</span>
+              <div>
+                <strong>ইভেন্ট ফার্স্ট এইড বুথ ও অন-সাইট ডাক্তার</strong>
+                <span class="phone-link">সেন্ট্রাল প্রমোনাড বুথ ৪ • ০১৭১১-০০০১১১</span>
+              </div>
+            </a>
+            <a href="tel:01819222333" class="sos-contact-item">
+              <span class="sos-icon">🛡️</span>
+              <div>
+                <strong>সানভ্যালি সিকিউরিটি কন্ট্রোল রুম</strong>
+                <span class="phone-link">উত্তর গেট পোস্ট • ০১৮১৯-২২২৩৩৩</span>
+              </div>
+            </a>
+          </div>
+          <button class="action-btn secondary full-width" id="btn-focus-paramedic" style="margin-top:12px;">
+            🏥 ৩ডি ম্যাপে ফার্স্ট এইড তাঁবু দেখুন
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engineering GIS 3D Measurement Tool HUD -->
+    <div class="measure-hud" id="measure-hud">
+      <div class="measure-hud-header">
+        <span class="measure-icon">📏</span>
+        <span>ইঞ্জিনিয়ারিং GIS দূরত্ব পরিমাপক</span>
+        <button class="measure-close" id="btn-measure-close">&times;</button>
+      </div>
+      <div class="measure-hud-body">
+        <p class="measure-instructions" id="measure-instructions">৩ডি ভেন্যুতে প্রথম পয়েন্টে ক্লিক করুন...</p>
+        <div class="measure-results" id="measure-results" style="display:none;">
+          <div class="m-metric">
+            <span class="m-label">বাস্তব দূরত্ব:</span>
+            <strong class="m-val" id="measure-meters">০.০ মিটার</strong>
+          </div>
+          <div class="m-metric">
+            <span class="m-label">কাঠায় পরিমাপ:</span>
+            <strong class="m-val" id="measure-katha">০.০ কাঠা</strong>
+          </div>
+          <div class="m-metric">
+            <span class="m-label">হাঁটার পদক্ষেপ:</span>
+            <strong class="m-val" id="measure-steps">০ কদম</strong>
+          </div>
+        </div>
+        <button class="action-btn secondary small" id="btn-measure-clear" style="display:none; margin-top:8px;">🔄 নতুন পরিমাপ</button>
+      </div>
+    </div>
+
+    <!-- Modal: Dining Token & Live Food Court Queue Tracker -->
+    <div class="app-modal" id="modal-dining">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🍛</span>
+            <div>
+              <h3>গ্র্যান্ড কাচ্চি ভোজ ও ডাইনিং টোকেন</h3>
+              <p class="modal-subtitle">ঐতিহ্যবাহী কাচ্চি বিরিয়ানি পরিবেশন, ডিজিটাল টোকেন ও লাইভ কিউ ট্র্যাকার</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-dining">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="dining-token-box">
+            <div class="token-badge">ডিজিটাল মিল টোকেন</div>
+            <div class="token-code-row">
+              <span class="token-code" id="dining-token-code">SUN-KACCHI-2026-X08</span>
+              <button class="btn-copy-token" id="btn-copy-token">কপি করুন</button>
+            </div>
+            <p class="token-note">ডাইনিং বুথে এই কোড বা স্ক্রিনশট দেখিয়ে গরম কাচ্চি ও বোরহানি সংগ্রহ করুন।</p>
+          </div>
+          <div class="queue-status-grid">
+            <div class="queue-card open">
+              <div class="queue-header">
+                <strong>কাচ্চি কাউন্টার ১</strong>
+                <span class="q-badge">উন্মুক্ত</span>
+              </div>
+              <div class="q-time">⏱️ ৩ মিনিট অপেক্ষার সময়</div>
+              <div class="q-menu">খাসির কাচ্চি • ডিম • আলু • বোরহানি</div>
+            </div>
+            <div class="queue-card open">
+              <div class="queue-header">
+                <strong>কাচ্চি কাউন্টার ২</strong>
+                <span class="q-badge">উন্মুক্ত</span>
+              </div>
+              <div class="q-time">⏱️ ৪ মিনিট অপেক্ষার সময়</div>
+              <div class="q-menu">খাসির কাচ্চি • ডিম • আলু • বোরহানি</div>
+            </div>
+            <div class="queue-card open">
+              <div class="queue-header">
+                <strong>ডায়েট ও স্পেশাল মিল</strong>
+                <span class="q-badge">উন্মুক্ত</span>
+              </div>
+              <div class="q-time">⏱️ ২ মিনিট অপেক্ষার সময়</div>
+              <div class="q-menu">চিকেন রোস্ট • পোলাও • ফ্রেশ সালাদ</div>
+            </div>
+            <div class="queue-card open">
+              <div class="queue-header">
+                <strong>ঐতিহ্যবাহী চা ও মিষ্টি কর্নার</strong>
+                <span class="q-badge">উন্মুক্ত</span>
+              </div>
+              <div class="q-time">⏱️ তাৎক্ষণিক পরিবেশন</div>
+              <div class="q-menu">মালাই চা • প্রিমিয়াম ফিরনি • জিলাপি</div>
+            </div>
+          </div>
+          <button class="action-btn primary full-width" id="btn-focus-dining" style="margin-top: 14px;">
+            🍛 ৩ডি ডাইনিং প্যাভিলিয়নে চলুন
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Sunvalley Block-C Microclimate & Solar Angle HUD -->
+    <div class="app-modal" id="modal-weather">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">☀️</span>
+            <div>
+              <h3>সানভ্যালি আবহাওয়া ও সোলার ট্র্যাক</h3>
+              <p class="modal-subtitle">সাঁতারকুল ব্লক-সি মাইক্রোক্লাইমেট ও বাস্তব সূর্য কোণ পরিমাপক</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-weather">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="weather-metrics-grid">
+            <div class="weather-box">
+              <span class="w-icon">🌡️</span>
+              <span class="w-val">২৬°C</span>
+              <span class="w-label">বর্তমান তাপমাত্রা (সুখকর)</span>
+            </div>
+            <div class="weather-box">
+              <span class="w-icon">💧</span>
+              <span class="w-val">৫৮%</span>
+              <span class="w-label">বাতাসের আর্দ্রতা</span>
+            </div>
+            <div class="weather-box">
+              <span class="w-icon">🍃</span>
+              <span class="w-val">১৪ কিমি/ঘণ্টা</span>
+              <span class="w-label">বাতাসের বেগ (উত্তর-পূর্ব)</span>
+            </div>
+            <div class="weather-box">
+              <span class="w-icon">🌤️</span>
+              <span class="w-val">AQI ৮৫</span>
+              <span class="w-label">বাতাসের মান (সহনীয়)</span>
+            </div>
+          </div>
+          <div class="solar-track-box">
+            <h4>সৌর ট্র্যাকিং ও গোধূলি ক্যালকুলেটর</h4>
+            <div class="solar-row">
+              <span>সূর্যোদয়: <strong>০৬:০৮ AM</strong></span>
+              <span>সূর্যাস্ত (গোল্ডেন আওয়ার): <strong style="color:#f59e0b;">০৫:১৮ PM</strong></span>
+            </div>
+            <div class="solar-row">
+              <span>সোলার অ্যাজিমুথ: <strong>১৯৫° (দক্ষিণ-পশ্চিম)</strong></span>
+              <span>ইউভি ইনডেক্স: <strong>৩ (মৃদু)</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Geo-Tagged Lost & Found Notice Board -->
+    <div class="app-modal" id="modal-lostfound">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🔍</span>
+            <div>
+              <h3>হারানো ও প্রাপ্তি ৩ডি নোটিশ বোর্ড</h3>
+              <p class="modal-subtitle">ইভেন্টে হারানো বা কুড়িয়ে পাওয়া জিনিসপত্রের তাৎক্ষণিক অনুসন্ধান</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-lostfound">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="lostfound-layout">
+            <div class="lostfound-form-box">
+              <h4>নতুন নোটিশ দিন</h4>
+              <form id="lostfound-form">
+                <div class="form-group">
+                  <label>ধরন:</label>
+                  <select id="lf-type">
+                    <option value="lost">❌ হারিয়ে গেছে (Lost)</option>
+                    <option value="found">✅ কুড়িয়ে পাওয়া গেছে (Found)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>জিনিসের বিবরণ:</label>
+                  <input type="text" id="lf-title" required placeholder="উদা: গাড়ির চাবি / কালো রোদচশমা">
+                </div>
+                <div class="form-group">
+                  <label>সম্ভাব্য স্থান:</label>
+                  <select id="lf-zone">
+                    <option value="kashful">কাশফুল ফটোশুট চত্বর</option>
+                    <option value="china_field">চীন ফিল্ড গ্যালারি</option>
+                    <option value="dining">ডাইনিং প্যাভিলিয়ন</option>
+                    <option value="mosque">আস-সুন্নাহ ওজুখানা</option>
+                    <option value="parking">উত্তর পার্কিং</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>যোগাযোগের নম্বর:</label>
+                  <input type="text" id="lf-contact" required placeholder="০১৭১১-xxxxxx">
+                </div>
+                <button type="submit" class="action-btn primary full-width">📢 নোটিশ পোস্ট করুন</button>
+              </form>
+            </div>
+            <div class="lostfound-feed-box">
+              <h4>সাম্প্রতিক নোটিশসমূহ (<span id="lf-count">৪</span>টি)</h4>
+              <div class="lostfound-items-stream" id="lf-items-stream">
+                <!-- Dynamically populated via app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Swadesh Field Cricket Scoreboard & Tournament Bracket -->
+    <div class="app-modal" id="modal-cricket">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🏏</span>
+            <div>
+              <h3>স্বদেশ উন্মুক্ত ক্রিকেট টুর্নামেন্ট লাইভ স্কোরবোর্ড</h3>
+              <p class="modal-subtitle">মাদরাসার পশ্চিম সংলগ্ন ১২০ মিটার খেলার মাঠে ব্যাচ বনাম ব্যাচ মেগা ফাইনাল ম্যাচ</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-cricket">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="cricket-score-banner">
+            <div class="match-teams-title">ব্যাচ '০৪ বনাম ব্যাচ '০৮ (গ্র্যান্ড ফাইনাল)</div>
+            <div class="cricket-main-score">
+              <span class="score-runs">৭৮/৩</span>
+              <span class="score-overs">(৫.২ / ৬.০ ওভার)</span>
+            </div>
+            <div class="cricket-target">টার্গেট: ৯৫ রান • জয়ের জন্য ৪ বলে ১৭ রান প্রয়োজন</div>
+            <div class="recent-balls-row">
+              <span class="ball dot">১</span>
+              <span class="ball four">৪</span>
+              <span class="ball wicket">W</span>
+              <span class="ball six">৬</span>
+              <span class="ball two">২</span>
+              <span class="ball current">১</span>
+            </div>
+          </div>
+          <div class="cricket-players-grid">
+            <div class="player-card">
+              <span class="p-role">স্ট্রাইকার</span>
+              <strong>তৌফিক এলাহী ('০৪)</strong>
+              <span>৩২* (১২ বল, ৪x৪, ২x৬)</span>
+            </div>
+            <div class="player-card">
+              <span class="p-role">নন-স্ট্রাইকার</span>
+              <strong>ইমরান আহমেদ ('০৪)</strong>
+              <span>১৯* (৮ বল, ১x৪, ২x৬)</span>
+            </div>
+            <div class="player-card">
+              <span class="p-role">বোলার</span>
+              <strong>ডা. তানভীর ('০৮)</strong>
+              <span>১.২ ওভার, ১৮/১</span>
+            </div>
+          </div>
+          <div class="tournament-bracket-box">
+            <h4>টুর্নামেন্ট ফিক্সচার ও রেজাল্ট</h4>
+            <div class="fixture-row">
+              <span>সেমিফাইনাল ১: ব্যাচ '০৪ জয়ী (৫ উইকেটে) বনাম ব্যাচ '১২</span>
+            </div>
+            <div class="fixture-row">
+              <span>সেমিফাইনাল ২: ব্যাচ '০৮ জয়ী (১২ রানে) বনাম ব্যাচ '১৬</span>
+            </div>
+          </div>
+          <button class="action-btn primary full-width" id="btn-focus-cricket-pitch" style="margin-top: 14px;">
+            🏏 ৩ডি স্বদেশ ক্রিকেট মাঠে চলুন
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Bengali Voice Narrator Audio Guide -->
+    <div class="app-modal" id="modal-audioguide">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🎧</span>
+            <div>
+              <h3>বাংলা ভয়েস অডিও গাইড</h3>
+              <p class="modal-subtitle">ভেন্যুর স্থাপত্য ও ইতিহাস শুনুন লাইভ অডিও বর্ণনায়</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-audioguide">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="audioguide-player-box">
+            <div class="ag-current-stop-title" id="ag-current-stop-title">স্টপ ১: আস-সুন্নাহ মসজিদ কমপ্লেক্স (নামাজের স্থান)</div>
+            <p class="ag-current-text" id="ag-current-text">ড্রোন ভিডিওতে নির্দেশিত ৪র্থ রিইউনিয়নের প্রধান নামাজের স্থান ও সেন্ট্রাল সমাবেশ ভেন্যু। স্বদেশ সানভ্যালি আবাসন ব্লক-সি তে ৩২ কাঠার ওপর নির্মীয়মান আস-সুন্নাহ মসজিদ কমপ্লেক্স (Mosjid Complex)।</p>
+            <div class="ag-controls-row">
+              <button class="ag-btn" id="btn-ag-prev" title="পূর্ববর্তী স্টপ">⏮️ পূর্ববর্তী</button>
+              <button class="ag-btn play" id="btn-ag-play" title="প্লে / পজ">🔊 শুনুন</button>
+              <button class="ag-btn" id="btn-ag-next" title="পরবর্তী স্টপ">পরবর্তী ⏭️</button>
+            </div>
+          </div>
+          <div class="ag-stops-list">
+            <div class="ag-stop-item active" data-stop="0">১. আস-সুন্নাহ মসজিদ কমপ্লেক্স (নামাজের স্থান)</div>
+            <div class="ag-stop-item" data-stop="1">২. আস-সুন্নাহ মাদরাসা (নীল টিনের ছাদ)</div>
+            <div class="ag-stop-item" data-stop="2">৩. স্বদেশ ১২০ মিটার উন্মুক্ত ক্রিকেট খেলার মাঠ</div>
+            <div class="ag-stop-item" data-stop="3">৪. চায়না ফিল্ড ফুটবল মাঠ ও ইনডোর শেড</div>
+            <div class="ag-stop-item" data-stop="4">৫. কোর্স ভিত্তিক আড্ডা দেওয়ার স্থান</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Event Schedule Timeline Dock -->
+    <div class="timeline-dock" id="timeline-dock">
+      <div class="timeline-header">
+        <div class="timeline-title-row">
+          <span class="timeline-badge">⏱️ লাইভ টাইম ট্রাভেল</span>
+          <span class="timeline-current-time" id="timeline-current-time">০৮:০০ AM</span>
+          <span class="timeline-current-event" id="timeline-current-event">🔴 নাশতা বিতরণ ও স্বাগত বক্তব্য (ডাইনিং জোন)</span>
+        </div>
+        <div class="timeline-actions">
+          <button class="tl-btn" id="btn-timeline-play" title="অটো প্লে / পজ">▶️ প্লে</button>
+          <button class="tl-btn" id="btn-timeline-speed" title="প্লে স্পিড">1x</button>
+          <button class="tl-btn close" id="btn-timeline-close" title="টাইমলাইন বন্ধ">✖</button>
+        </div>
+      </div>
+      <div class="timeline-slider-row">
+        <span class="time-label">০৭:৪৫ AM</span>
+        <input type="range" id="timeline-range" min="465" max="1065" step="15" value="480">
+        <span class="time-label">০৫:১৫ PM</span>
+      </div>
+      <div class="timeline-milestones-row" id="timeline-milestones-container">
+        <!-- Official Milestones Matched to Planning Document -->
+        <button class="milestone-chip" data-time="465" title="রিপোর্টিং">📋 ০৭:৪৫</button>
+        <button class="milestone-chip highlight-chip active" data-time="480" title="নাশতা ও স্বাগত বক্তব্য">🔴 ০৮:০০</button>
+        <button class="milestone-chip" data-time="525" title="ক্রীড়া ও সেশন">🏏 ০৮:৪৫</button>
+        <button class="milestone-chip" data-time="780" title="নামাজ ও মধ্যাহ্নভোজ">🍛 ১৩:০০</button>
+        <button class="milestone-chip parallel-chip" data-time="870" title="কুইজ ও ফাইনাল খেলা">⚡ ১৪:৩০</button>
+        <button class="milestone-chip" data-time="900" title="সাংস্কৃতিক অনুষ্ঠান">🎭 ১৫:০০</button>
+        <button class="milestone-chip prayer-chip" data-time="1020" title="আসরের নামাজ">🕌 ১৬:৩০</button>
+        <button class="milestone-chip gold-chip" data-time="1035" title="পুরস্কার ও র‍্যাফেল ড্র">🎁 ১৬:৪৫</button>
+      </div>
+    </div>
+    <div class="avatar-desktop-hud" id="avatar-desktop-hud">
+      <div class="hud-keys-badge">
+        <span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span>
+        <span>বা অ্যারো কী দিয়ে হাঁটুন</span>
+        <span class="key-cap">Shift</span> <span>দৌড়াতে</span>
+        <span class="key-cap">Space</span> <span>জাম্প</span>
+      </div>
+      <button class="avatar-exit-btn" id="btn-exit-avatar">⏹️ ফ্রি ওয়াক বন্ধ করুন</button>
+    </div>
+
+    <!-- Free Avatar Walk Mobile Touch Joystick Controller -->
+    <div class="avatar-touch-controls" id="avatar-touch-controls">
+      <div class="touch-joystick-base" id="touch-joystick-base">
+        <div class="touch-joystick-knob" id="touch-joystick-knob"></div>
+      </div>
+      <button class="touch-action-btn" id="btn-touch-jump">JUMP</button>
+    </div>
+
+    <div class="map-controls">
+      <button class="ctrl-btn" id="btn-zoom-in" title="Zoom In">+</button>
+      <button class="ctrl-btn" id="btn-zoom-out" title="Zoom Out">−</button>
+      <button class="ctrl-btn" id="btn-view-top" title="টপ এরিয়াল ভিউ">2D</button>
+    </div>
+
+    <!-- Google Maps Style Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-bar" id="mobile-bottom-bar">
+      <button class="mobile-tab-btn active" id="tab-explore" title="এক্সপ্লোর ৩ডি ভেন্যু">
+        <span class="mobile-tab-icon">🗺️</span>
+        <span>এক্সপ্লোর</span>
+      </button>
+      <button class="mobile-tab-btn" id="tab-hyperlapse" title="৩ডি হাইপারল্যাপ্স ট্যুর">
+        <span class="mobile-tab-icon">⚡</span>
+        <span>ট্যুর</span>
+      </button>
+      <button class="mobile-tab-btn" id="tab-cricket" title="স্বদেশ ক্রিকেট লাইভ">
+        <span class="mobile-tab-icon">🏏</span>
+        <span>ক্রিকেট</span>
+      </button>
+      <button class="mobile-tab-btn" id="tab-services" title="সকল ইভেন্ট সুবিধাসমূহ">
+        <span class="mobile-tab-icon">☰</span>
+        <span>সুবিধাসমূহ</span>
+      </button>
+    </nav>
+
+    <!-- Modal: Mobile Services & Features Hub -->
+    <div class="app-modal" id="modal-mobile-menu">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">☰</span>
+            <div>
+              <h3>ইভেন্ট সুবিধাসমূহ ও ফিচার হাব</h3>
+              <p class="modal-subtitle">সকল ৩ডি ফিচার, ট্রানজিট ও ডিরেক্টরি এক নজরে</p>
+            </div>
+          </div>
+          <button class="modal-close" data-target="modal-mobile-menu">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="mobile-services-grid">
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-floorplan')?.click();">
+              <span class="m-srv-icon">🕌</span>
+              <span>মসজিদ কমপ্লেক্স</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-transit')?.click();">
+              <span class="m-srv-icon">🚌</span>
+              <span>ঢাকা ট্রানজিট</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-dining')?.click();">
+              <span class="m-srv-icon">🍛</span>
+              <span>ডাইনিং টোকেন</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-parking')?.click();">
+              <span class="m-srv-icon">🚗</span>
+              <span>স্মার্ট পার্কিং</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-weather')?.click();">
+              <span class="m-srv-icon">☀️</span>
+              <span>লাইভ আবহাওয়া</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-lostfound')?.click();">
+              <span class="m-srv-icon">🔍</span>
+              <span>হারানো-প্রাপ্তি</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-friends')?.click();">
+              <span class="m-srv-icon">🎯</span>
+              <span>ফ্রেন্ডস রাডার</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-selfie')?.click();">
+              <span class="m-srv-icon">📸</span>
+              <span>পোস্টকার্ড বুথ</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-stage')?.click();">
+              <span class="m-srv-icon">🎤</span>
+              <span>স্টেজ ডিরেক্টর</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-fireworks')?.click();">
+              <span class="m-srv-icon">🎆</span>
+              <span>আতশবাজি শো</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-sos')?.click();">
+              <span class="m-srv-icon">🚨</span>
+              <span>জরুরি এসওএস</span>
+            </button>
+            <button class="m-srv-item" onclick="document.getElementById('modal-mobile-menu').classList.remove('active'); document.getElementById('btn-guestbook')?.click();">
+              <span class="m-srv-icon">⭐</span>
+              <span>গেস্টবুক ওয়াল</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-overlay">
+      <div class="loader-box">
+        <div class="spinner"></div>
+        <h2>৩ডি ভেন্যু ম্যাপ লোড হচ্ছে...</h2>
+        <p>আস-সুন্নাহ মসজিদ কমপ্লেক্স ও রিইউনিয়ন মাঠ</p>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+        <span class="loading-pct" id="loading-pct">0%</span>
+      </div>
+    </div>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script type="module" src="app.js?v=49"></script>
+</body>
+</html>
